@@ -111,7 +111,7 @@ Entry 的语义必须来自模型对真实证据的理解。不得仅依据路�
 - 双目标 C++ 模组：Windows x64（LeviLamina 26.60.10）+ Android ARM64（LeviLauncher Android Preloader SDK）。`src/` 为共用代码，`src-client/`、`src-server/` 按 `--target_type` 条件编译，`android/` 承载 Android 构建与 Java 侧。
 - `build/`、`bin/`、`dist/`、`.xmake/`、`.xmake-repo/`、`*.log` 全部不进版本库；`build/android-reference/` 是外部参考仓库（改它对本仓无效，也不要把它当业务代码）。
 - 根目录的 `%SystemDrive%/` 是历史误建目录，已在 `.gitignore` 排除，不要往里写，也不要当作构建产物处理。
-- `scratch/` 通过 `.git/info/exclude` 本地忽略，可放调试脚本、截图与临时 JSON，不进版本库。
+- `scratch/` 与 `.dsh/` 已在 `.gitignore` 排除，可放本地调试脚本/截图/临时 JSON 与本机 Harness 配置，不进版本库。
 
 ### 版本与发布（仅在用户明确要求发版时执行）
 

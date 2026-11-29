@@ -1,4 +1,4 @@
-# xmake / build outputs
+# Build & package outputs (xmake / CMake / Android / lip)
 build/
 bin/
 dist/
@@ -7,14 +7,63 @@ dist/
 .lip/
 *.log
 
-# 误创建的目录（历史遗留，不纳入版本库）
+# CMake / Ninja in-source build artifacts (android/CMakeLists.txt)
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+build.ninja
+.ninja_deps
+.ninja_log
+
+# C++ / Java / Android compiled & packaged artifacts outside build/dist
+compile_commands.json
+.cache/
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+*.so
+*.class
+*.dex
+*.mcmod
+*.levipack
+
+# Node.js helper scripts
+node_modules/
+
+# Local AI / harness tooling (.aoci/ is whitelist-managed by .aoci/.gitignore)
+.dsh/
+
+# Local scratch, reference repositories & legacy accidental directory
+/scratch/
+/third_party/
 %SystemDrive%/
 
-# IDE / OS
+# IDE / Editor / OS
 .vs/
 .vscode/
+.idea/
+*.iml
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.vc.db
 *.user
 *.suo
+*.tmp
+*.bak
+*.backup.*
+*.swp
+*.swo
+*~
 Thumbs.db
-# Local reference repositories (not required for builds)
-/third_party/
+[Dd]esktop.ini
+.DS_Store
