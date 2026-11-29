@@ -1,6 +1,6 @@
 format = 4
 id = "github.com/owoser/ServerListEnhancer"
-version = "26.60.8003"
+version = "26.60.10001"
 
 [info]
 name = "ServerListEnhancer"
@@ -30,8 +30,9 @@ preserve = ["mods/ServerListEnhancer/config/", "mods/ServerListEnhancer/servers.
 
 [variants."".deps]
 # Use the bare ID: current LeviLamina lip.toml releases select client by side.
-# Match the tested SDK exactly; runtime minimum alone does not prove future ABI compatibility.
-"github.com/LiteLDev/LeviLamina" = "26.60.8"
+# Match the runtime minimum floor (>=26.60.8) so upgrading LeviLamina is not blocked by lip;
+# minimum floor alone still does not prove future ABI compatibility.
+"github.com/LiteLDev/LeviLamina" = ">=26.60.8"
 
 [[variants."".assets]]
 type = "mcmod"

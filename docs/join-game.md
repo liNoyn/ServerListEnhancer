@@ -39,7 +39,7 @@
 ## Windows 最低版本
 
 - 客户端要求 **LeviLamina 26.60.8 及以上**，且必须使用与之匹配的符号数据。
-- 构建侧：`xmake` 的 `ll_version` 默认 26.60.8，客户端在 `on_load` 阶段拒绝更旧的 SDK。
+- 构建侧：`xmake` 的 `ll_version` 默认 26.60.10，客户端在 `on_load` 阶段拒绝低于 26.60.8 的 SDK。
 - 运行侧：模组在 `load()` 最前面用真实的 `ll::getLoaderVersion()` 与 `ll::data::VersionRequirement` 比较，低于 26.60.8 直接拒绝加载并写日志。
 - 为什么不用清单依赖表达：LeviLamina 自身是 `preload-native`，不会进入普通 native 模组的依赖集合；在 `manifest.json` 里写 `{"name":"LeviLamina"}` 会被加载器判为缺少依赖而拒绝加载整个模组。因此客户端清单只在 `extraInfo` 中记录说明性的最低版本，真正的门禁是运行时的版本检查。
 - 服务端不受该限制影响，可单独指定版本构建。

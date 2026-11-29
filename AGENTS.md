@@ -108,7 +108,7 @@ Entry 的语义必须来自模型对真实证据的理解。不得仅依据路�
 
 ### 定位与目录
 
-- 双目标 C++ 模组：Windows x64（LeviLamina 26.60.8）+ Android ARM64（LeviLauncher Android Preloader SDK）。`src/` 为共用代码，`src-client/`、`src-server/` 按 `--target_type` 条件编译，`android/` 承载 Android 构建与 Java 侧。
+- 双目标 C++ 模组：Windows x64（LeviLamina 26.60.10）+ Android ARM64（LeviLauncher Android Preloader SDK）。`src/` 为共用代码，`src-client/`、`src-server/` 按 `--target_type` 条件编译，`android/` 承载 Android 构建与 Java 侧。
 - `build/`、`bin/`、`dist/`、`.xmake/`、`.xmake-repo/`、`*.log` 全部不进版本库；`build/android-reference/` 是外部参考仓库（改它对本仓无效，也不要把它当业务代码）。
 - 根目录的 `%SystemDrive%/` 是历史误建目录，已在 `.gitignore` 排除，不要往里写，也不要当作构建产物处理。
 - `scratch/` 通过 `.git/info/exclude` 本地忽略，可放调试脚本、截图与临时 JSON，不进版本库。
@@ -119,21 +119,21 @@ Entry 的语义必须来自模型对真实证据的理解。不得仅依据路�
 - 全平台只有一个三段版本号 `LL主版本.LL次版本.(LL补丁版本×1000+自有序号)`，不再区分显示号与包号。自有发行序号从 `1` 开始、范围 `1..999`；LL 版本变更时序号从 `1` 重新开始。例：LL `26.60.8` + 序号 `1` → `26.60.8001`。同一编号用于 `version.json`、`lip.toml`、各端加载器 manifest、Git 标签 `v26.60.8001`、GitHub Release 标题与下载包名；四段号（如 `26.60.8.1`）已被 lip 0.41.1 的 SemVer 解析器拒绝，禁止再用。
 - 最低 LL 门禁、lip 依赖与已验证构建 SDK 分别核对，不能因最低门禁通过就声称未来 ABI 已验证。
 - [scripts/build-release.ps1](<scripts/build-release.ps1>) 只校验并准备构建产物，绝不改版本、建标签、push 或发布。Windows client/server 必须串行构建，每端构建后先保存 `bin/ServerListEnhancer` 再切配置；Android 仍使用独立 SDK 打包 `.levipack`。客户端产物为 LL `mcmod` 格式的 `ServerListEnhancer-client-v<version>.mcmod`（归档根部即模组），服务端产物为 `ServerListEnhancer-server-v<version>.zip`，Android 产物为 `ServerListEnhancer-<version>-arm64-v8a.levipack`。
-- lip 包使用 format 4，在默认变体内以 `side=server/client`、`platform=win-x64` 区分 Windows 两端。客户端用 `type=mcmod`（归档根部即 `manifest.json` 与 DLL，lip 装到 `mods/ServerListEnhancer/`）；服务端 ZIP 含 `ServerListEnhancer/` 目录，使用 `type=zip` 与 `place` 写入 `mods/ServerListEnhancer/`；升级保留 `config/`、`servers.json`、`cache/`。lip CLI 只管理服务端；Windows 客户端条目由 LeviLauncher 消费；Android 使用 `.levipack`，不宣称由 lip 安装。服务端 lip 依赖为 `>=26.60.2`（服务端无运行期版本门禁，同源在 26.60.2 SDK 下也能编译链接），客户端保持精确 `26.60.8`（加入游戏 API 与运行门禁都依赖该版本）。
+- lip 包使用 format 4，在默认变体内以 `side=server/client`、`platform=win-x64` 区分 Windows 两端。客户端用 `type=mcmod`（归档根部即 `manifest.json` 与 DLL，lip 装到 `mods/ServerListEnhancer/`）；服务端 ZIP 含 `ServerListEnhancer/` 目录，使用 `type=zip` 与 `place` 写入 `mods/ServerListEnhancer/`；升级保留 `config/`、`servers.json`、`cache/`。lip CLI 只管理服务端；Windows 客户端条目由 LeviLauncher 消费；Android 使用 `.levipack`，不宣称由 lip 安装。服务端 lip 依赖为 `>=26.60.2`（服务端无运行期版本门禁，同源在 26.60.2 SDK 下也能编译链接），客户端 lip 依赖为 `>=26.60.8`（与加入游戏 API 及运行期最低门禁一致，允许升级更高版本 LL 而不被 lip 阻塞；最低门禁仍不代表未来 ABI 已验证）。
 - 发布顺序为：核对本次明确授权与版本源 → `lip pkg view .` → 构建及必要回归 → 核对三端 manifest/依赖/资产名与 SHA256 → 所有受管内容稳定后统一 AOCI 维护并通过 Verify、Check、Guide → commit/push → 创建指向该提交的 Release 草稿 → 上传并回读校验资产哈希 → 公开发布 → `lip pkg view github.com/owoser/ServerListEnhancer` 与隔离目录安装验证。不得添加“每次 push 自动发版”的工作流。
 - 安装验证只用本次新建的隔离目录和测试数据，不修改真实服务器、游戏实例、服务器列表或玩家资料。详细操作、标签差异与失败停点见 [发布流程](<docs/releasing.md>)；维护者完成后记录发布链接、tag、提交和资产摘要。
 
 ### 构建（两端配置不能并发切换）
 
 ```sh
-xmake f -P . --target_type=client --ll_version=26.60.8 -y
+xmake f -P . --target_type=client --ll_version=26.60.10 -y
 xmake -P . -y
 # 先把 bin/ServerListEnhancer 产物拷走，再切服务端；该目录会被覆盖
-xmake f -P . --target_type=server --ll_version=26.60.8 -y
+xmake f -P . --target_type=server --ll_version=26.60.10 -y
 xmake -P . -y
 ```
 
-- 需要 xmake、Visual Studio C++ 工具链、clang-cl。默认 LL 26.60.8；客户端构建拒绝更旧的 SDK，服务端可独立指定版本。
+- 需要 xmake、Visual Studio C++ 工具链、clang-cl。默认 LL 26.60.10；客户端构建拒绝低于 26.60.8 的 SDK，服务端可独立指定版本。
 - 客户端链接若报 `LNK2019 ... World::ServerWorldJoiner::joinExternalServer`，先查本地包仓库是否过期：`git -C %LOCALAPPDATA%\.xmake\repositories\levimc-repo pull --ff-only`，再删除项目 `.xmake` 与 `build\.prelink` 后重新 `xmake f` / `xmake`，让依赖重新解析。LL 26.60.8 的 `versions/26_60_8.lua` 要求 `bedrockdata v26.60.5-client.16`（含该符号）并配套 `prelink v0.8.8`；陈旧缓存会落到 `client.15`/旧 prelink，生成的存根缺少该导入。
 - 客户端最低运行版本 LL26.60.8；客户端与服务端 DLL **不可混用**，最低版本门禁不代表未来游戏 ABI 已验证。
 - Android 打包：`scripts/package-android.ps1 -SdkRoot <SDK> -NdkHome <SDK>/ndk/28.2.13676358`。要求 CMake ≥3.24、Ninja、Git、JDK 17、NDK **28.2.13676358**（NDK 30 产出的库会因启动器 libc++ 缺 `__hash_memory` 实机加载失败），默认仅 arm64-v8a / API 28+，产物在 `dist/android/`。Preloader SDK 锁定 LeviLauncher Android v1.6.0 提交 `5d108da350ce3e7f13f51415f81e65344ecd5d14`，模板的旧 0.2.2 结构体不兼容。

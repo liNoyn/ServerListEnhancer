@@ -1,5 +1,18 @@
 # Changelog
 
+## [26.60.10001] - 2026-11-29
+
+升级 Windows 构建 SDK 至 LeviLamina 26.60.10（版本号按规则重置发行序号为 1，对应 `26.60.10001`），并放宽 Windows 客户端 lip 依赖版本范围。
+
+### Changed
+
+- Windows 客户端 lip 依赖从精确 `26.60.8` 放宽为 `>=26.60.8`，与运行期最低版本门禁及加入游戏 API 要求一致，升级更高版本 LeviLamina（如 `26.60.10`）不再被 lip 依赖求解阻塞。
+- Windows 双端默认构建 SDK 与发布构建升级至 LeviLamina `26.60.10`（服务端 lip 依赖保持 `>=26.60.2`，客户端运行期最低门禁保持 `>=26.60.8`）。
+
+### Fixed
+
+- 修复在 LeviLauncher 中升级 LeviLamina（如从 `26.60.8` 升级至 `26.60.10`）时因客户端精确版本依赖导致 `ERR_LIP_INSTALL_FAILED` 冲突的问题。
+
 ## [26.60.8003] - 2026-11-23
 
 构建仍基于 LeviLamina 26.60.8，发行序号 3。Windows 客户端改为 LeviLamina `mcmod` 包格式。

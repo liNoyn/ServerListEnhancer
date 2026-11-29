@@ -25,9 +25,9 @@ $variants = @($manifest.manifest.variants.'')
 if ($variants.Count -ne 2) { throw 'Expected exactly the Windows server and client lip entries' }
 foreach ($side in @('client', 'server')) {
     $entry = @($variants | Where-Object { $_.side -eq $side -and $_.platform -eq 'win-x64' })
-    # The client gate and its join API need the tested SDK exactly; the server has no runtime
-    # gate and also links against 26.60.2, so its lip dependency is the relaxed range below.
-    $expectedDep = if ($side -eq 'client') { $release.leviLaminaVersion } else { '>=26.60.2' }
+    # Client requires >=26.60.8 (matching the runtime load guard and joinExternalServer floor)
+    # so lip allows upgrading LeviLamina; server has no runtime gate and links against 26.60.2 too.
+    $expectedDep = if ($side -eq 'client') { '>=26.60.8' } else { '>=26.60.2' }
     if ($entry.Count -ne 1 -or $entry[0].deps.'github.com/LiteLDev/LeviLamina' -ne $expectedDep) {
         throw "Missing or mismatched $side lip dependency"
     }

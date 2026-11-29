@@ -16,15 +16,15 @@ option("target_type")
     set_values("server", "client")
 option_end()
 
--- 客户端直连需要 LeviLamina 26.60.8 及其配套 bedrock_runtime_data；两端版本可独立配置
+-- 客户端直连需要 LeviLamina 26.60.8 及以上及其配套 bedrock_runtime_data；两端版本可独立配置
 option("ll_version")
-    set_default("26.60.8")
+    set_default("26.60.10")
     set_showmenu(true)
     set_description("LeviLamina version (client joining requires 26.60.8 or later)")
 option_end()
 
 local targetType = get_config("target_type") or "server"
-local llVersion  = get_config("ll_version") or "26.60.8"
+local llVersion  = get_config("ll_version") or "26.60.10"
 
 add_requires("levilamina " .. llVersion, {configs = {target_type = targetType}})
 add_requires("levibuildscript")

@@ -34,11 +34,11 @@ Windows 版适用 Windows x64、Minecraft Bedrock 1.26.60.05。客户端最低�
 
 ## 安装与升级
 
-- Windows 服务端正式包通过 lip 0.41 或更新版本安装，本版包绑定已验证的 LeviLamina 26.60.8。在目标服务器工作区（先停服）执行：
+- Windows 服务端正式包通过 lip 0.41 或更新版本安装（服务端 lip 依赖 `>=26.60.2`，客户端 lip 依赖 `>=26.60.8`；当前发布包基于 LeviLamina 26.60.10 构建验证）。在目标服务器工作区（先停服）执行：
 
   ```powershell
   lip install github.com/owoser/ServerListEnhancer   # 首次安装
-  lip list                                          # 应显示 26.60.8003
+  lip list                                          # 应显示 26.60.10001
   lip update                                        # 后续升级到新版本
   lip pkg view github.com/owoser/ServerListEnhancer # 查看远端可安装版本
   ```
@@ -52,7 +52,7 @@ Windows 版适用 Windows x64、Minecraft Bedrock 1.26.60.05。客户端最低�
 
 ## 版本与发布
 
-版本以 [version.json](<version.json>) 为唯一事实源，全平台只有一个三段版本号，当前为 **26.60.8003**：`[lip.toml](<lip.toml>)`、各端加载器清单、Git 标签 `v26.60.8003`、GitHub Release 标题与下载包名都使用同一个值。规则为 `版本末段 = LL补丁版本 × 1000 + 自有发行序号`，自有发行序号从 1 开始、上限 999，LL 版本变更时序号从 1 重新开始；四段号会被 lip 的 SemVer 解析器拒绝，因此不再区分“显示版本”和“包版本”。
+版本以 [version.json](<version.json>) 为唯一事实源，全平台只有一个三段版本号，当前为 **26.60.10001**：`[lip.toml](<lip.toml>)`、各端加载器清单、Git 标签 `v26.60.10001`、GitHub Release 标题与下载包名都使用同一个值。规则为 `版本末段 = LL补丁版本 × 1000 + 自有发行序号`，自有发行序号从 1 开始、上限 999，LL 版本变更时序号从 1 重新开始；四段号会被 lip 的 SemVer 解析器拒绝，因此不再区分“显示版本”和“包版本”。
 
 普通修复和推送代码不会自动改版本或发版；只有用户明确要求发布该版时才更新版本、创建标签和 Release。[发布准备脚本](<scripts/build-release.ps1>) 只构建和校验，不执行发布。完整的构建、草稿、资产哈希和隔离安装验证步骤见 [发布流程](<docs/releasing.md>)。
 
@@ -79,14 +79,14 @@ Android 原生包使用独立 Preloader SDK，当前绑定 LeviLauncher 1.6.0。
 需要 xmake、Visual Studio C++ 工具链、clang-cl。两端配置不能并发切换：
 
 ```powershell
-xmake f -P . --target_type=client --ll_version=26.60.8 -y
+xmake f -P . --target_type=client --ll_version=26.60.10 -y
 xmake -P . -y
 # 保存客户端 bin 产物后，再构建服务端
-xmake f -P . --target_type=server --ll_version=26.60.8 -y
+xmake f -P . --target_type=server --ll_version=26.60.10 -y
 xmake -P . -y
 ```
 
-每次产物位于 bin/ServerListEnhancer，切换 target 后该目录会被覆盖。默认 LL 26.60.8；客户端构建会拒绝更旧的 SDK，服务端可以独立指定版本。最低版本门禁不表示未来游戏 ABI 已验证。
+每次产物位于 bin/ServerListEnhancer，切换 target 后该目录会被覆盖。默认 LL 26.60.10；客户端构建会拒绝低于 26.60.8 的 SDK，服务端可以独立指定版本。最低版本门禁不表示未来游戏 ABI 已验证。
 
 默认图片为 [Logo](<resources/logo/default.png>) 和 [简介图](<resources/intro/default.png>)；使用 [生成脚本](<scripts/generate-builtin-assets.cjs>) 可重复生成原图并同步内嵌字节。
 
