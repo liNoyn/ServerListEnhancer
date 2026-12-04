@@ -21,7 +21,7 @@
                   "sle_home_servers_button@common_buttons.light_text_button": {
                     "size": ["100%", "100%"],
                     "$focus_id": "sle_home_servers_button",
-                    "$button_text": "服务器",
+                    "$button_text": "server",
                     "$pressed_button_name": "button.sle_home_entry"
                   }
                 },
@@ -68,5 +68,11 @@
       "100%cm",
       "100%cm"
     ]
+  },
+  "main_buttons_panel/stacked_rows/realms": {
+    "ignored": true
+  },
+  "main_buttons_panel/stacked_rows/store": {
+    "ignored": true
   }
 }

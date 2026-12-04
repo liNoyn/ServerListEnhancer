@@ -23,11 +23,11 @@ namespace sle::client {
 namespace {
 using Clock=std::chrono::steady_clock;
 LatencyResult measure(std::string const& host,int port,bool echo,std::atomic_bool& stopping){
- LatencyResult result;result.error="UDP 未响应";
+ LatencyResult result;result.error="UDP 応答なし";
  ADDRINFOEXW hints{};hints.ai_socktype=SOCK_DGRAM;hints.ai_family=AF_UNSPEC;hints.ai_protocol=IPPROTO_UDP;
  std::wstring wideHost(host.begin(),host.end());auto service=std::to_wstring(port);
  ADDRINFOEXW* addresses{};OVERLAPPED lookup{};lookup.hEvent=CreateEventW(nullptr,TRUE,FALSE,nullptr);HANDLE cancel{};
- if(!lookup.hEvent){result.error="DNS 初始化失败";return result;}
+ if(!lookup.hEvent){result.error="DNS の初期化に失敗";return result;}
  timeval timeout{1,500000};
  int status=GetAddrInfoExW(wideHost.c_str(),service.c_str(),NS_DNS,nullptr,&hints,&addresses,&timeout,&lookup,nullptr,&cancel);
  if(status==WSA_IO_PENDING){auto end=Clock::now()+std::chrono::milliseconds(1500);
@@ -37,7 +37,7 @@ LatencyResult measure(std::string const& host,int port,bool echo,std::atomic_boo
  }
  CloseHandle(lookup.hEvent);
  std::unique_ptr<ADDRINFOEXW,decltype(&FreeAddrInfoExW)> owned(addresses,FreeAddrInfoExW);
- if(status||stopping.load()){result.error="DNS 查询失败或超时";return result;}
+ if(status||stopping.load()){result.error="DNS 照会に失敗またはタイムアウト";return result;}
  SOCKET socket=INVALID_SOCKET;
  for(auto* p=addresses;p;p=p->ai_next){socket=::socket(p->ai_family,SOCK_DGRAM,IPPROTO_UDP);if(socket!=INVALID_SOCKET&&connect(socket,p->ai_addr,static_cast<int>(p->ai_addrlen))==0)break;if(socket!=INVALID_SOCKET)closesocket(socket);socket=INVALID_SOCKET;}
  if(socket==INVALID_SOCKET)return result;

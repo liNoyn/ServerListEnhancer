@@ -142,12 +142,12 @@ public final class HomeOverlay {
      * 因此 DNS 期间关闭列表、模块被禁用或界面销毁都不会留下迟到的连接。
      */
     public static void joinServer(final String address, final int port) {
-        if (address == null || address.trim().isEmpty()) { reportJoin(-1, "服务器地址为空"); return; }
-        if (port <= 0 || port > 65535) { reportJoin(-1, "服务器端口无效"); return; }
+        if (address == null || address.trim().isEmpty()) { reportJoin(-1, "サーバーアドレスが空です"); return; }
+        if (port <= 0 || port > 65535) { reportJoin(-1, "サーバーポートが無効です"); return; }
         final String host = address.trim();
         final long token;
         synchronized (JOIN_LOCK) {
-            if (joinInFlight) { reportJoin(-2, "正在连接中，请稍候"); return; }
+            if (joinInFlight) { reportJoin(-2, "接続中です。しばらくお待ちください"); return; }
             joinInFlight = true;
             token = ++joinGeneration;
         }
@@ -167,12 +167,12 @@ public final class HomeOverlay {
                 try { resolved = resolveJoinHost(host); } catch (Throwable ignored) { resolved = null; }
                 final String target = resolved;
                 UI.post(() -> {
-                    if (target == null) { finishJoin(token, -4, "无法解析服务器地址"); return; }
+                    if (target == null) { finishJoin(token, -4, "サーバーアドレスを解決できません"); return; }
                     launchJoin(token, target, port, epochAtStart, sessionAtStart, activityAtStart);
                 });
             });
         } catch (RejectedExecutionException busy) {
-            finishJoin(token, -6, "解析线程繁忙，请稍后重试");
+            finishJoin(token, -6, "名前解決スレッドがビジーです。後でもう一度お試しください");
             return;
         }
         UI.postDelayed(() -> expireJoin(token), JOIN_RESOLVE_TIMEOUT_MS);
@@ -181,7 +181,7 @@ public final class HomeOverlay {
     /** 解析超时：令牌仍然有效时才回报失败，避免覆盖已经落地的结果。 */
     private static void expireJoin(long token) {
         synchronized (JOIN_LOCK) { if (!joinInFlight || token != joinGeneration) return; }
-        finishJoin(token, -7, "解析地址超时，请检查网络后重试");
+        finishJoin(token, -7, "アドレス解決がタイムアウトしました。ネットワークを確認して再試行してください");
     }
 
     /** 取消尚未落地的加入请求：令牌失效后 DNS 结果与待执行的 startActivity 都会被丢弃。 */
@@ -198,12 +198,12 @@ public final class HomeOverlay {
         // 覆盖层已关闭、被重建、换过会话或换了 Activity 时一律丢弃，避免迟到结果在别的界面发起连接。
         if (closed || epochAtStart != generation || sessionAtStart != activeSession
                 || activity == null || activity != activityAtStart) {
-            finishJoin(token, -8, "界面已切换，已取消加入");
+            finishJoin(token, -8, "画面が切り替わったため参加をキャンセルしました");
             return;
         }
         Activity current = activity;
         if (current.isFinishing() || current.isDestroyed()) {
-            finishJoin(token, -3, "界面已关闭，已取消加入");
+            finishJoin(token, -3, "画面が閉じられたため参加をキャンセルしました");
             return;
         }
         try {
@@ -220,12 +220,12 @@ public final class HomeOverlay {
             Log.i(TAG, "Join request dispatched: " + host + ":" + port);
             // 先让宿主把 joining 清掉（nativeJoinStatus 同步回调），再收起覆盖层，
             // 保证 C++ 侧不会把这次收尾当成用户取消而后又发一次 cancelJoin。
-            finishJoin(token, 1, "正在加入 " + host + ":" + port);
+            finishJoin(token, 1, "参加中 " + host + ":" + port);
             closeActiveSession();
             publishSnapshot(isBlocked(current));
         } catch (Throwable failure) {
             Log.w(TAG, "joinServer failed", failure);
-            finishJoin(token, -5, "无法发起加入请求");
+            finishJoin(token, -5, "参加リクエストを開始できません");
         }
     }
 

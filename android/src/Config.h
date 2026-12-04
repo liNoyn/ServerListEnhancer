@@ -10,14 +10,14 @@ struct Config {
 };
 }
 template<> struct pl::config::Schema<sle::android::Config> {
-    static constexpr std::string_view title = "服务器列表增强 / Android";
-    static constexpr std::string_view description = "通过 Mod Menu 的服务器按钮打开独立列表";
+    static constexpr std::string_view title = "ServerListEnhancer / Android";
+    static constexpr std::string_view description = "Mod Menu の server ボタンから独立リストを開きます";
     static constexpr FieldSchema field(std::string_view key) {
-        if(key == "version") return {.title="配置版本", .readOnly=true};
-        if(key == "enabled") return {.title="启用模组"};
-        if(key == "autoRefresh") return {.title="启动时自动查询服务器"};
-        if(key == "allowPlainHttpFallback") return {.title="兼容 NetherNet 明文 HTTP", .description="仅用于公开服务器资料；图片 HTTPS 证书始终严格校验"};
-        if(key == "udpProbePort") return {.title="UDP 探测端口", .description="0 表示使用服务器游戏端口"};
+        if(key == "version") return {.title="設定バージョン", .readOnly=true};
+        if(key == "enabled") return {.title="MOD を有効化"};
+        if(key == "autoRefresh") return {.title="起動時にサーバーを自動照会"};
+        if(key == "allowPlainHttpFallback") return {.title="NetherNet 平文 HTTP 互換", .description="公開サーバー情報のみに使用。画像の HTTPS 証明書は常に厳密に検証します"};
+        if(key == "udpProbePort") return {.title="UDP 探査ポート", .description="0 の場合はサーバーのゲームポートを使用"};
         return {};
     }
 };

@@ -361,7 +361,7 @@ void drawMenuButton(MinecraftUIRenderContext& ctx, Font& font, Rect const& butto
         gButton = button;
         gButtonValid = true;
     }
-    drawVanillaButton(ctx, font, button, "服务器列表", mouseSeen && button.contains(mx, my));
+    drawVanillaButton(ctx, font, button, "server", mouseSeen && button.contains(mx, my));
 }
 
 std::string fitText(Font& font,std::string text,float width){
@@ -378,11 +378,11 @@ void drawListPage(MinecraftUIRenderContext& ctx,Font& font,float sw,float sh,flo
  Rect panel{margin,sh*.06f,sw-margin,sh*.94f};
  fillRect(ctx,panel,color8(24,24,24),.80f);border(ctx,panel,color8(112,112,112));
  fillRect(ctx,{panel.x0+1,panel.y0+1,panel.x1-1,panel.y0+38},color8(48,48,48),.92f);
- drawText(ctx,font,{panel.x0+14,panel.y0+14,panel.x1-260,panel.y0+32},"服务器列表",color8(255,255,255),1.f);
+ drawText(ctx,font,{panel.x0+14,panel.y0+14,panel.x1-260,panel.y0+32},"server",color8(255,255,255),1.f);
  gRefreshBtn={panel.x1-244,panel.y0+7,panel.x1-158,panel.y0+31};
  gAddBtn={panel.x1-150,panel.y0+7,panel.x1-14,panel.y0+31};
- drawVanillaButton(ctx,font,gRefreshBtn,"刷新",mouseSeen&&gRefreshBtn.contains(mx,my));
- drawVanillaButton(ctx,font,gAddBtn,"添加服务器",mouseSeen&&gAddBtn.contains(mx,my));
+ drawVanillaButton(ctx,font,gRefreshBtn,"更新",mouseSeen&&gRefreshBtn.contains(mx,my));
+ drawVanillaButton(ctx,font,gAddBtn,"サーバーを追加",mouseSeen&&gAddBtn.contains(mx,my));
  bool wide=sw>=1000.f;
  float contentTop=panel.y0+48, bottom=panel.y1-40;
  Rect list{panel.x0+12,contentTop,wide?panel.x0+panel.width()*.60f:panel.x1-12,wide?bottom-46.f:bottom-std::clamp(sh*.25f,100.f,160.f)-46.f};
@@ -412,15 +412,15 @@ void drawListPage(MinecraftUIRenderContext& ctx,Font& font,float sw,float sh,flo
   if(addressValid)LatencyProbe::getInstance().request(statusKey(e),e.address,e.port,visual.udpProbePort);
   auto latency=LatencyProbe::getInstance().get(statusKey(e));
   int ms=latency?latency->ms:-1;
-  auto ping=!addressValid?std::string("地址无效"):ms>=0?(ms>=1000?std::string("1000+ ms"):std::to_string(ms)+" ms"):(latency&&latency->pending?"UDP 查询中":"UDP 未响应");
+  auto ping=!addressValid?std::string("無効なアドレス"):ms>=0?(ms>=1000?std::string("1000+ ms"):std::to_string(ms)+" ms"):(latency&&latency->pending?"UDP 照会中":"UDP 応答なし");
   auto pingColor=udp::band(ms)==1?color8(129,230,94):udp::band(ms)==2?color8(255,222,86):udp::band(ms)==3?color8(255,127,115):color8(202,202,202);
   drawText(ctx,font,{right-110,row.y0+25,right,row.y0+38},ping,pingColor,1,ui::TextAlignment::Right);
-  std::string population=!addressValid?std::string("请编辑地址"):status&&status->ok?std::to_string(status->players)+"/"+std::to_string(status->maxPlayers):status&&status->state==ServerStatusState::Loading?"查询中":status&&status->state==ServerStatusState::Queued?"排队中":"状态未知";
+  std::string population=!addressValid?std::string("アドレスを編集してください"):status&&status->ok?std::to_string(status->players)+"/"+std::to_string(status->maxPlayers):status&&status->state==ServerStatusState::Loading?"照会中":status&&status->state==ServerStatusState::Queued?"待機中":"状態不明";
   drawText(ctx,font,{right-96,row.y0+7,right,row.y0+20},population,color8(235,235,235),1,ui::TextAlignment::Right);
   auto intro=visual.introText.empty()?(status?status->level:""):visual.introText;intro=intro.substr(0,intro.find_first_of("\r\n"));
   drawText(ctx,font,{left,row.y0+25,right-118,row.y0+38},fitText(font,intro,right-left-118),color8(220,220,220),1);
   drawText(ctx,font,{left,row.y0+43,right-115,row.y0+56},fitText(font,statusKey(e),right-left-120),color8(205,205,205),1);
-  auto version=status&&!status->version.empty()?status->version:"版本未知";
+  auto version=status&&!status->version.empty()?status->version:"バージョン不明";
   drawText(ctx,font,{right-110,row.y0+43,right,row.y0+56},version,color8(225,225,225),1,ui::TextAlignment::Right);
  }
  // 选中服务器后才出现“加入游戏”：绿色原版按钮，点击直连。
@@ -431,7 +431,7 @@ void drawListPage(MinecraftUIRenderContext& ctx,Font& font,float sw,float sh,flo
   float const by=list.y1+10.f;
   gJoinBtn={cx-bw*.5f,by,cx+bw*.5f,by+bh};
   bool const hot=mouseSeen&&gJoinBtn.contains(mx,my);
-  drawGreenButton(ctx,font,gJoinBtn,gJoinQueued?"正在连接...":"加入游戏",hot,addressValid&&!gJoinQueued);
+  drawGreenButton(ctx,font,gJoinBtn,gJoinQueued?"接続中...":"ゲームに参加",hot,addressValid&&!gJoinQueued);
  }
  fillRect(ctx,detail,color8(30,30,30),.65f);border(ctx,detail,color8(96,96,96));
  if(selected!=entries.end()){
@@ -439,14 +439,14 @@ void drawListPage(MinecraftUIRenderContext& ctx,Font& font,float sw,float sh,flo
   Rect image=wide?Rect{detail.x0+8,detail.y0+8,detail.x1-8,detail.y0+std::min(detail.height()*.48f,detail.width()*.6f)}:Rect{detail.x0+7,detail.y0+7,detail.x0+detail.width()*.46f,detail.y1-7};
   renderImage(ctx,image,visual.introImage,true);
   Rect text=wide?Rect{detail.x0+10,image.y1+10,detail.x1-10,detail.y1-25}:Rect{image.x1+12,detail.y0+10,detail.x1-10,detail.y1-20};
-  auto intro=visual.introText.empty()?"欢迎来到本服务器":visual.introText;
+  auto intro=visual.introText.empty()?"サーバーへようこそ":visual.introText;
   drawText(ctx,font,text,intro,color8(244,244,244),1.f);
-  if(status&&status->state==ServerStatusState::Failed)drawText(ctx,font,{text.x0,detail.y1-17,text.x1,detail.y1-4},"暂时无法更新，正在显示缓存",color8(218,218,218),1);
- }else drawText(ctx,font,{detail.x0+14,detail.y0+16,detail.x1-14,detail.y0+30},"选择服务器查看详细信息",color8(235,235,235),1);
+  if(status&&status->state==ServerStatusState::Failed)drawText(ctx,font,{text.x0,detail.y1-17,text.x1,detail.y1-4},"現在更新できません。キャッシュを表示しています",color8(218,218,218),1);
+ }else drawText(ctx,font,{detail.x0+14,detail.y0+16,detail.x1-14,detail.y0+30},"サーバーを選択すると詳細を表示します",color8(235,235,235),1);
  gPrevBtn={panel.x0+12,panel.y1-31,panel.x0+40,panel.y1-7};gNextBtn={panel.x0+46,panel.y1-31,panel.x0+74,panel.y1-7};
  drawVanillaButton(ctx,font,gPrevBtn,"<",mouseSeen&&gPrevBtn.contains(mx,my));drawVanillaButton(ctx,font,gNextBtn,">",mouseSeen&&gNextBtn.contains(mx,my));
- drawText(ctx,font,{panel.x0+84,panel.y1-24,panel.x1-140,panel.y1-9},std::to_string(entries.size())+" 台服务器",color8(230,230,230),1);
- gCloseBtn={panel.x1-114,panel.y1-31,panel.x1-12,panel.y1-7};drawVanillaButton(ctx,font,gCloseBtn,"返回",mouseSeen&&gCloseBtn.contains(mx,my));
+ drawText(ctx,font,{panel.x0+84,panel.y1-24,panel.x1-140,panel.y1-9},std::to_string(entries.size())+" 件のサーバー",color8(230,230,230),1);
+ gCloseBtn={panel.x1-114,panel.y1-31,panel.x1-12,panel.y1-7};drawVanillaButton(ctx,font,gCloseBtn,"戻る",mouseSeen&&gCloseBtn.contains(mx,my));
 }
 RECT nativeFieldBox(Rect const& box) {
     POINT origin{};
@@ -705,7 +705,7 @@ void activateNativeField(int field, int fontPixelHeight, int textInset) {
         gNativeLastField = -1;
         gFormActive = field;
     } else {
-        gFormError = "系统输入框未能启动，可使用 Ctrl+V 粘贴";
+        gFormError = "システム入力欄を起動できませんでした。Ctrl+V で貼り付けできます";
     }
 }
 
@@ -761,7 +761,7 @@ void drawFormPage(MinecraftUIRenderContext& ctx,Font& font,float sw,float sh,flo
  Rect panel{(sw-w)/2,(sh-h)/2,(sw+w)/2,(sh+h)/2};gPanel=panel;gPanelValid=true;
  fillRect(ctx,panel,color8(35,35,35),.88f);border(ctx,panel,color8(150,150,150));
  fillRect(ctx,{panel.x0+1,panel.y0+1,panel.x1-1,panel.y0+37},color8(60,60,60),.95f);
- drawText(ctx,font,{panel.x0+14,panel.y0+13,panel.x1-14,panel.y0+29},gFormEditing?"编辑服务器":"添加服务器",color8(255,255,255),1);
+ drawText(ctx,font,{panel.x0+14,panel.y0+13,panel.x1-14,panel.y0+29},gFormEditing?"サーバーを編集":"サーバーを追加",color8(255,255,255),1);
  for(std::size_t i=0;i<gFields.size();++i){
   auto& field=gFields[i];float y=panel.y0+54+i*72.f;drawText(ctx,font,{panel.x0+16,y,panel.x1-16,y+12},field.label,color8(240,240,240),1);
   Rect box{panel.x0+16,y+18,panel.x1-16,y+48};field.rect=box;
@@ -791,7 +791,7 @@ void drawFormPage(MinecraftUIRenderContext& ctx,Font& font,float sw,float sh,flo
   auto tail=value.substr(edit.view);while(!tail.empty()&&textWidth(font,tail)>available)tail.resize(TextEdit::prev(tail,tail.size()));
   auto a=std::max(edit.view,std::min(edit.caret,edit.anchor)),b=std::min(edit.view+tail.size(),std::max(edit.caret,edit.anchor));
   if(gFormActive==int(i)&&b>a){float x0=box.x0+9+textWidth(font,std::string_view(value).substr(edit.view,a-edit.view)),x1=box.x0+9+textWidth(font,std::string_view(value).substr(edit.view,b-edit.view));fillRect(ctx,{x0,ty-1,x1,ty+font.getWrapHeight()+1},color8(70,113,142),1);}
-  if(value.empty())drawText(ctx,font,{box.x0+9,ty,box.x1-9,box.y1},i==0?"例如 play.example.com:19132":"可选，留空使用服务器名称",color8(168,168,168),1);
+  if(value.empty())drawText(ctx,font,{box.x0+9,ty,box.x1-9,box.y1},i==0?"例: play.example.com:19132":"任意。空欄ならサーバー名を使用",color8(168,168,168),1);
   else drawText(ctx,font,{box.x0+9,ty,box.x1-9,box.y1},tail,color8(255,255,255),1);
   float const caretX=box.x0+9+textWidth(font,std::string_view(value).substr(edit.view,edit.caret-edit.view));
   if(gFormActive==int(i)){gGameTextCaretX=caretX;gGameTextCaretY=ty;}
@@ -806,12 +806,12 @@ void drawFormPage(MinecraftUIRenderContext& ctx,Font& font,float sw,float sh,flo
      activateTextField(field, static_cast<int>(std::lround(font.getWrapHeight() * gGuiScale)),
                        static_cast<int>(std::lround(9.0f * gGuiScale)), font.getWrapHeight());
  }
- drawText(ctx,font,{panel.x0+16,panel.y1-96,panel.x1-16,panel.y1-76},gFormError.empty()?"点击输入框使用中文输入法 · Enter 结束编辑":gFormError,gFormError.empty()?color8(222,222,222):color8(255,154,140),1);
+ drawText(ctx,font,{panel.x0+16,panel.y1-96,panel.x1-16,panel.y1-76},gFormError.empty()?"入力欄をクリックして日本語入力 · Enter で編集終了":gFormError,gFormError.empty()?color8(222,222,222):color8(255,154,140),1);
  float by=panel.y1-43;
  gDeleteBtn=gFormEditing?Rect{panel.x0+16,by,panel.x0+108,by+26}:Rect{};
- if(gFormEditing)drawVanillaButton(ctx,font,gDeleteBtn,"删除服务器",mouseSeen&&gDeleteBtn.contains(mx,my));
+ if(gFormEditing)drawVanillaButton(ctx,font,gDeleteBtn,"サーバーを削除",mouseSeen&&gDeleteBtn.contains(mx,my));
  gSaveBtn={panel.x1-218,by,panel.x1-116,by+26};gCancelBtn={panel.x1-108,by,panel.x1-16,by+26};
- drawVanillaButton(ctx,font,gSaveBtn,"保存",mouseSeen&&gSaveBtn.contains(mx,my));drawVanillaButton(ctx,font,gCancelBtn,"取消",mouseSeen&&gCancelBtn.contains(mx,my));
+ drawVanillaButton(ctx,font,gSaveBtn,"保存",mouseSeen&&gSaveBtn.contains(mx,my));drawVanillaButton(ctx,font,gCancelBtn,"キャンセル",mouseSeen&&gCancelBtn.contains(mx,my));
 }
 
 void drawConfirmPage(
@@ -840,8 +840,8 @@ void drawConfirmPage(
     float by = box.y1 - 44.0f;
     gYesBtn      = Rect{box.x0 + 20.0f, by, box.x0 + 20.0f + 120.0f, by + kButtonH * gU};
     gNoBtn       = Rect{box.x1 - 140.0f, by, box.x1 - 20.0f, by + kButtonH * gU};
-    drawVanillaButton(ctx, font, gYesBtn, std::string_view{"确定"}, mouseSeen && gYesBtn.contains(mx, my));
-    drawVanillaButton(ctx, font, gNoBtn, std::string_view{"取消"}, mouseSeen && gNoBtn.contains(mx, my));
+    drawVanillaButton(ctx, font, gYesBtn, std::string_view{"OK"}, mouseSeen && gYesBtn.contains(mx, my));
+    drawVanillaButton(ctx, font, gNoBtn, std::string_view{"キャンセル"}, mouseSeen && gNoBtn.contains(mx, my));
 }
 
 void drawToast(MinecraftUIRenderContext& ctx, Font& font, float sw, float sh) {
@@ -1098,8 +1098,8 @@ void respondError(std::string const& text) {
 
 void rebuildFields() {
     gFields.clear();
-    gFields.push_back({"地址", &gDraft.address, {}, false});
-    gFields.push_back({"名称", &gDraft.name, {}, false});
+    gFields.push_back({"アドレス", &gDraft.address, {}, false});
+    gFields.push_back({"名前", &gDraft.name, {}, false});
 }
 
 
@@ -1132,7 +1132,7 @@ void joinSelected() {
     }
     if (!validServerEndpoint(it->address, it->port)) {
         probeLogger().warn("[UI] join: invalid address '{}'", it->address);
-        respondError("地址无效，请先编辑服务器");
+        respondError("アドレスが無効です。先にサーバーを編集してください");
         return;
     }
     auto status = ServerStatus::getInstance().get(statusKey(*it));
@@ -1352,7 +1352,7 @@ void onMouse(ll::event::input::MouseInputEvent& event) {
             for (auto const& e : entries) {
                 ServerStatus::getInstance().request(statusKey(e), e.address, e.port, true);
             }
-            respondError("已触发状态刷新");
+            respondError("状態の更新を開始しました");
             return;
         }
         if (prevBtn.contains(uiX, uiY)) {
@@ -1372,7 +1372,7 @@ void onMouse(ll::event::input::MouseInputEvent& event) {
                 std::lock_guard lock(gMutex);
                 gPage        = Page::Confirm;
                 gConfirmId   = 0;
-                gConfirmText = "确定删除这条服务器？";
+                gConfirmText = "このサーバーを削除しますか？";
                 static std::string targetId;
                 targetId = row.id;
                 gFormId  = targetId;
@@ -1430,7 +1430,7 @@ void onMouse(ll::event::input::MouseInputEvent& event) {
     }
 
     // Form
-    if(deleteBtn.width()>0&&deleteBtn.contains(uiX,uiY)){std::lock_guard lock(gMutex);gPage=Page::Confirm;gConfirmText="确定删除这条服务器？";return;}
+    if(deleteBtn.width()>0&&deleteBtn.contains(uiX,uiY)){std::lock_guard lock(gMutex);gPage=Page::Confirm;gConfirmText="このサーバーを削除しますか？";return;}
     for (std::size_t i = 0; i < fields.size(); ++i) {
         if (fields[i].rect.contains(uiX, uiY)) {
             std::lock_guard lock(gMutex);

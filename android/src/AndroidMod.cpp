@@ -479,7 +479,7 @@ class AndroidMod {
                 if(!response&&plainHttp&&active.load())response=download("http://"+authority+"/v1/join",MaxJsonBytes,2000,&active);
                 if(!active.load())break;
                 if(response&&parseDiscovery(std::string_view(reinterpret_cast<const char*>(response.data.data()),response.data.size()),status)){saveBytes(cache/(cacheName(key)+".json"),response.data);pruneCache();}
-                else status.error=response.error.empty()?"服务器资料格式无效":response.error;
+                else status.error=response.error.empty()?"サーバー情報の形式が無効です":response.error;
                 status.pending=false;status.refreshedAt=std::chrono::steady_clock::now();
             }
             bool selectedNow{},visible{};
@@ -535,7 +535,7 @@ class AndroidMod {
     }
     void save() {
         auto parsed=client::parseServerAddress(address);if(!parsed){notice=parsed.error;return;}
-        auto& store=ServerStore::getInstance();if(editId.empty()&&store.list().size()>=512){notice="服务器列表已达 512 条";return;}
+        auto& store=ServerStore::getInstance();if(editId.empty()&&store.list().size()>=512){notice="サーバーリストは最大 512 件です";return;}
         SavedServer s;if(auto old=store.get(editId))s=*old;
         // 名称留空就保持空（与 Windows 一致）：显示时再回退到探测名称或 host:port，
         // 探测结果不会写回 servers.json，因此失败时已有名称不会被改掉。
@@ -543,14 +543,14 @@ class AndroidMod {
         // 只有编辑"本来就是选中项"的服务器时把选中 id 换成新 id；新增一律回到未选中。
         const bool wasSelected=!editId.empty()&&selected==editId;
         auto id=store.upsert(s);
-        if(id.empty()||!store.save()){notice="保存失败，请检查存储空间";return;}
+        if(id.empty()||!store.save()){notice="保存に失敗しました。ストレージの空き容量を確認してください";return;}
         if(wasSelected)selected=id;else if(editId.empty())clearSelection();
         logoReady=bannerReady=false;clearAnimation(logoAnimation);clearAnimation(bannerAnimation);clearRowAnimation(id);clearRowImage("sle.row."+id);
-        form=false;notice="已保存";closeKeyboard();enqueue(*store.get(id));
+        form=false;notice="保存しました";closeKeyboard();enqueue(*store.get(id));
     }
     void act(const Hit& hit) {
         switch(hit.action) {
-        case 1:refresh();notice="已排队查询全部服务器";break;
+        case 1:refresh();notice="全サーバーの照会をキューに追加しました";break;
         case 2:newForm({});break;
         case 3:dismiss();break;
         case 4:if(page>0)--page;clearSelection();latencyProbe.pause();releaseOffPageRowAnimations(std::max(1,static_cast<int>((viewHeight-245)/64)));break;
@@ -563,11 +563,11 @@ class AndroidMod {
         case 11:focus=1;addressEdit.end(address);openKeyboard();break;
         case 15:{
             // 加入选中的服务器：仅在选中项仍有效且没有在途请求时发起，重复点击直接忽略。
-            if(joining.load()){notice="正在加入，请稍候";break;}
+            if(joining.load()){notice="参加中です。しばらくお待ちください";break;}
             auto server=joinTarget();
-            if(!server){notice="请先选择一台可用的服务器";break;}
-            joining.store(true);notice="正在解析地址并加入…";
-            if(!requestServerJoin(server->address,server->port)){joining.store(false);notice="加入功能不可用（界面尚未就绪）";}
+            if(!server){notice="先に利用可能なサーバーを選択してください";break;}
+            joining.store(true);notice="アドレスを解決して参加中…";
+            if(!requestServerJoin(server->address,server->port)){joining.store(false);notice="参加機能を利用できません（画面の準備ができていません）";}
             break;}
         case 14:if(!hit.id.empty())newForm(hit.id);break;
         case 13:++generations[editId];std::erase_if(tasks,[&](const auto& t){return t.server.id==editId;});ServerStore::getInstance().remove(editId);ServerStore::getInstance().save();statuses.erase(editId);clearRowAnimation(editId);clearRowImage("sle.row."+editId);selected.clear();logoReady=bannerReady=false;clearAnimation(logoAnimation);clearAnimation(bannerAnimation);form=confirm=false;break;
@@ -640,30 +640,30 @@ class AndroidMod {
                 // 右侧信息列（玩家数/UDP 时延/版本）右对齐：Home 覆盖层只有左对齐，先估算宽度再反推起点。
                 auto rightText=[&](float rightEdge,float y,std::string value,float size,std::uint32_t color=0xffffffff){commands.push_back({.type=pl::modmenu::DrawCommandType::Text,.x=(rightEdge-textWidth(value,size))*scale,.y=(y+size)*scale,.color=color,.size=size*scale,.text=std::move(value)});};
                 rect(0,0,viewWidth,viewHeight,0xff1c201e);float left=20,right=viewWidth-20;
-                text(left,16,"服务器列表",24);button(right-280,16,80,"刷新",1);button(right-190,16,90,"添加",2);button(right-90,16,90,"关闭",3);
+                text(left,16,"server",24);button(right-280,16,80,"更新",1);button(right-190,16,90,"追加",2);button(right-90,16,90,"閉じる",3);
                 if(form){
-                    float x=std::max(20.f,(viewWidth-560)/2);rect(x,65,560,310,0xff303632);text(x+20,75,confirm?"确认删除此服务器？":editId.empty()?"添加服务器":"编辑服务器",22);
-                    if(confirm){text(x+20,125,fit(name,28));button(x+20,230,180,"确认删除",13);button(x+220,230,180,"取消",8);}
+                    float x=std::max(20.f,(viewWidth-560)/2);rect(x,65,560,310,0xff303632);text(x+20,75,confirm?"このサーバーを削除しますか？":editId.empty()?"サーバーを追加":"サーバーを編集",22);
+                    if(confirm){text(x+20,125,fit(name,28));button(x+20,230,180,"削除する",13);button(x+220,230,180,"キャンセル",8);}
                     else {
                         // 光标约 500ms 亮灭一次；只按已绘制文字的像素宽度定位，不参与布局。
                         const bool caretOn=(steadyMillis()/500)%2==0;
                         constexpr float fieldTextSize=16.f;
                         static const float caretTopOffset=homeTextCaretOffset(fieldTextSize);
                         // 与 Windows 表单同序：地址在上、名称在下；进入表单先聚焦地址。
-                        text(x+20,112,"地址：域名/IP:端口，默认 19132",14);rect(x+20,135,520,38,focus==1?0xff486045:0xff454545);
-                        const std::string addressText=fit(address.empty()?"点击输入 play.example.com:19132":address,40);text(x+30,142,addressText,fieldTextSize);
+                        text(x+20,112,"アドレス：ドメイン/IP:ポート（既定 19132）",14);rect(x+20,135,520,38,focus==1?0xff486045:0xff454545);
+                        const std::string addressText=fit(address.empty()?"タップして入力 play.example.com:19132":address,40);text(x+30,142,addressText,fieldTextSize);
                         if(focus==1&&caretOn)rect(std::min(x+30+(address.empty()?0.f:textWidth(addressText,fieldTextSize)),x+534),142+caretTopOffset,2,fieldTextSize,0xffffffff);
                         hits.push_back({x+20,135,520,38,11,{}});
-                        text(x+20,185,"名称（可留空）",14);rect(x+20,209,520,38,focus==0?0xff486045:0xff454545);
-                        const std::string nameText=fit(name.empty()?"点击输入名称":name,28);text(x+30,216,nameText,fieldTextSize);
+                        text(x+20,185,"名前（空欄可）",14);rect(x+20,209,520,38,focus==0?0xff486045:0xff454545);
+                        const std::string nameText=fit(name.empty()?"タップして名前を入力":name,28);text(x+30,216,nameText,fieldTextSize);
                         if(focus==0&&caretOn)rect(std::min(x+30+(name.empty()?0.f:textWidth(nameText,fieldTextSize)),x+534),216+caretTopOffset,2,fieldTextSize,0xffffffff);
                         hits.push_back({x+20,209,520,38,10,{}});
-                        button(x+20,275,120,"保存",7);button(x+150,275,120,"取消",8);if(!editId.empty())button(x+400,275,140,"删除",9);
+                        button(x+20,275,120,"保存",7);button(x+150,275,120,"キャンセル",8);if(!editId.empty())button(x+400,275,140,"削除",9);
                         text(x+20,325,fit(notice,42),14,0xffffcb80);
                     }
                 } else {
                     auto servers=ServerStore::getInstance().list();int rows=std::max(1,static_cast<int>((viewHeight-245)/64));int pages=std::max(1,(static_cast<int>(servers.size())+rows-1)/rows);page=std::clamp(page,0,pages-1);
-                    if(servers.empty())text(left+20,100,"还没有服务器，点击右上角“添加”开始。",19);
+                    if(servers.empty())text(left+20,100,"サーバーがありません。右上の「追加」から始めましょう。",19);
                     for(int row=0;row<rows;++row){auto index=page*rows+row;if(index>=static_cast<int>(servers.size()))break;const auto& s=servers[index];float y=65+row*64.f;
                         const float editX=right-35,columnRight=editX-8;
                         const Hit rowHit{left,y,editX-left,58,6,s.id};
@@ -683,14 +683,14 @@ class AndroidMod {
                         auto status=statuses.find(s.id);text(left+66,y+4,fit(displayName(s,status),26),18);
                         text(left+66,y+32,fit(client::displayAddress(s.address,s.port),44),13,0xffcccccc);
                         const bool addressValid=client::validServerEndpoint(s.address,s.port);
-                        std::string population="未查询";std::uint32_t populationColor=0xffebebeb;
-                        if(!addressValid){population="请编辑地址";populationColor=0xffffc0c0;}
-                        else if(status!=statuses.end()){const auto& v=status->second;population=v.pending?"查询中…":!v.error.empty()?"查询失败":std::to_string(v.players)+"/"+std::to_string(v.capacity);}
+                        std::string population="未照会";std::uint32_t populationColor=0xffebebeb;
+                        if(!addressValid){population="アドレスを編集してください";populationColor=0xffffc0c0;}
+                        else if(status!=statuses.end()){const auto& v=status->second;population=v.pending?"照会中…":!v.error.empty()?"照会失敗":std::to_string(v.players)+"/"+std::to_string(v.capacity);}
                         rightText(columnRight,y+4,fit(population,12),13,populationColor);
                         // UDP 时延与 Windows 同文案同配色：<ms> ms / UDP 查询中 / UDP 未响应 / 地址无效。
                         int ms=-1;bool latencyPending{};
                         if(addressValid)if(auto latency=latencyProbe.get(endpointKey(s.address,s.port))){ms=latency->ms;latencyPending=latency->pending;}
-                        const std::string ping=!addressValid?"地址无效":ms>=0?(ms>=1000?"1000+ ms":std::to_string(ms)+" ms"):latencyPending?"UDP 查询中":"UDP 未响应";
+                        const std::string ping=!addressValid?"無効なアドレス":ms>=0?(ms>=1000?"1000+ ms":std::to_string(ms)+" ms"):latencyPending?"UDP 照会中":"UDP 応答なし";
                         const int latencyBand=addressValid?sle::udp::band(ms):0;
                         rightText(columnRight,y+22,fit(ping,12),13,latencyBand==1?0xff81e65e:latencyBand==2?0xffffde56:latencyBand==3?0xffff7f73:0xffcacaca);
                         if(status!=statuses.end()&&!status->second.version.empty())rightText(columnRight,y+40,fit(status->second.version,16),13,0xffe1e1e1);
@@ -710,7 +710,7 @@ class AndroidMod {
                     rect(joinX,joinY,joinWidth,joinHeight,joinDown?0xff2a6b22:joinActive?0xff3fa34a:0xff2c322c);
                     rect(joinX,joinY,joinWidth,1,joinDown?0xff204b19:joinActive?0xff7fd486:0xff3a423a);
                     rect(joinX,joinY+34,joinWidth,2,joinActive?0xff204b19:0xff252a25);
-                    const std::string joinLabel=joinBusy?"正在加入…":"加入游戏";
+                    const std::string joinLabel=joinBusy?"参加中…":"ゲームに参加";
                     text(joinX+(joinWidth-textWidth(joinLabel,16))/2,joinY+10+(joinDown?1:0),joinLabel,16,joinActive?0xffffffff:0xff8f968f);
                     if(joinActive)hits.push_back(joinHit);
                     float dy=viewHeight-170;rect(left,dy,right-left,110,0xd0252c27);
@@ -721,8 +721,8 @@ class AndroidMod {
                             bannerId.empty()?(bannerReady?bannerHeight:320):bannerAnimation.height);
                         std::string intro=s->introText;auto state=statuses.find(selected);if(intro.empty()&&state!=statuses.end()){if(state->second.visual)intro=state->second.visual->introText;else intro=state->second.message;}
                         std::istringstream lines(intro);std::string line;int row=0;while(row<4&&std::getline(lines,line)){text(left+245,dy+8+row*22,fit(line,34),15);++row;}
-                    }else text(left+20,dy+35,"点选服务器查看图文资料；编辑可以修改或删除。",16);
-                    button(left,viewHeight-48,90,"上一页",4);button(left+100,viewHeight-48,90,"下一页",5);text(left+210,viewHeight-39,std::to_string(page+1)+"/"+std::to_string(pages),16);
+                    }else text(left+20,dy+35,"サーバーをタップすると詳細を表示します。編集から変更・削除できます。",16);
+                    button(left,viewHeight-48,90,"前へ",4);button(left+100,viewHeight-48,90,"次へ",5);text(left+210,viewHeight-39,std::to_string(page+1)+"/"+std::to_string(pages),16);
                     if(!notice.empty())text(left+300,viewHeight-38,fit(notice,22),13,0xffcbdfb0);
                 }
             }}
@@ -748,7 +748,7 @@ public:
     }
     bool enable(){
         active=true;
-        pl::modmenu::ModuleInfo module;module.moduleId=Module;module.displayName="服务器列表增强";module.description="独立列表、触控编辑与服务器图文资料";module.defaultEnabled=moduleEnabled;module.hideInHudEditor=true;
+        pl::modmenu::ModuleInfo module;module.moduleId=Module;module.displayName="ServerListEnhancer";module.description="独立したサーバーリスト・タッチ編集・サーバー情報表示";module.defaultEnabled=moduleEnabled;module.hideInHudEditor=true;
         module.onToggle=[this](std::string_view,bool enabled){std::lock_guard lock(mutex);moduleEnabled=enabled;if(!enabled)dismiss();};
         if(!pl::modmenu::registerModule(module)){active=false;return false;}
         if(!initializeHomeUi(javaVm,modRoot,[this]{openFromHome();},
@@ -759,7 +759,7 @@ public:
                 std::lock_guard guard(joinMutex);
                 joining.store(false);
                 if(!message.empty())joinNotice=std::move(message);
-                else joinNotice=status>0?"已发起加入":status==-2?"正在连接中，请稍候":"加入失败";
+                else joinNotice=status>0?"参加を開始しました":status==-2?"接続中です。しばらくお待ちください":"参加に失敗しました";
                 joinNoticePending=true;
             },
             // 覆盖层 InputConnection 提交的整段文本与编辑键，和 SDK 回调共用同一处理路径。

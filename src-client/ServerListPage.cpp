@@ -125,7 +125,7 @@ std::string buildRowHtml(SavedServer const& server) {
         players   = std::to_string(server.players) + "/" + std::to_string(server.maxPlayers);
         playerCol = "#C4C4CC";
     } else if (!server.statusName.empty()) {
-        players = "离线";
+        players = "オフライン";
     }
 
     std::string html;
@@ -154,14 +154,14 @@ std::string buildPanelHtml() {
 
     // 标题栏
     html += R"(<div style="position:absolute;left:0;top:0;right:0;height:42px;box-sizing:border-box;background:rgba(38,38,43,1);border-bottom:0.09vh solid rgba(88,88,96,0.9);display:flex;align-items:center;padding:0 16px;">)";
-    html += std::string{R"(<div style=")"} + kFont + R"(font-size:2.4vh;color:#ffffff;">服务器列表</div>)";
-    html += std::string{R"(<div style=")"} + kFont + R"(margin-left:auto;font-size:1.4vh;color:rgba(255,255,255,0.42);">)" + std::to_string(total) + " 个服务器</div>";
+    html += std::string{R"(<div style=")"} + kFont + R"(font-size:2.4vh;color:#ffffff;">server</div>)";
+    html += std::string{R"(<div style=")"} + kFont + R"(margin-left:auto;font-size:1.4vh;color:rgba(255,255,255,0.42);">)" + std::to_string(total) + " 件のサーバー</div>";
     html += "</div>";
 
     // 行区域（与手绘 rowsTop=panel.y0+52 / rowH=64 / gap=6 对应）
     html += R"(<div style="position:absolute;left:12px;right:12px;top:52px;bottom:66px;overflow:hidden;">)";
     if (servers.empty()) {
-        html += std::string{R"(<div style=")"} + kFont + R"(font-size:1.6vh;color:rgba(255,255,255,0.55);text-align:center;padding-top:40px;">还没有服务器，点「添加服务器」新建一条</div>)";
+        html += std::string{R"(<div style=")"} + kFont + R"(font-size:1.6vh;color:rgba(255,255,255,0.55);text-align:center;padding-top:40px;">サーバーがありません。「サーバーを追加」から作成してください</div>)";
     } else {
         int shown = 0;
         for (std::size_t i = static_cast<std::size_t>(std::max(0, first)); i < servers.size() && shown < kVisibleRows; ++i, ++shown) {
@@ -175,7 +175,7 @@ std::string buildPanelHtml() {
 
 void logError(std::string_view what, Error const& error) {
     ll::mod::NativeMod::current()->getLogger().error(
-        "{} 失败: code={}, message={}",
+        "{} 失敗: code={}, message={}",
         what,
         static_cast<int>(error.code),
         error.message
@@ -216,7 +216,7 @@ bool registerPanelNow() {
     // 页面上下文可能早已创建（DearOreUI 只在页面创建时挂载），注册后主动补挂一次
     int const remounted = OreUIBridge::getInstance().remountAll();
     if (remounted >= 0) {
-        ll::mod::NativeMod::current()->getLogger().info("已请求 DearOreUI 补挂，处理上下文数={}", remounted);
+        ll::mod::NativeMod::current()->getLogger().info("DearOreUI の再マウントを要求しました。コンテキスト数={}", remounted);
     }
     return true;
 }
@@ -238,7 +238,7 @@ bool installServerListPage() {
 
     s.api = static_cast<IDearOreUIApi*>(bridge.api());
     if (s.api == nullptr || !s.api->isReady()) {
-        logger.warn("DearOreUI API 未就绪，跳过服务器列表页面注册");
+        logger.warn("DearOreUI API の準備ができていないため、サーバーリストページの登録をスキップします");
         return false;
     }
 
@@ -271,7 +271,7 @@ bool installServerListPage() {
                 return;
             }
             ll::mod::NativeMod::current()->getLogger().info(
-                "页面创建 (scope={})，重新注册服务器列表面板",
+                "ページ作成 (scope={})。サーバーリストパネルを再登録します",
                 static_cast<int>(page.page.scope)
             );
             st.floor = page.id.value() > 0 ? page.id.value() - 1 : 0;
@@ -296,7 +296,7 @@ bool installServerListPage() {
             if (page.id.value() > st.floor) {
                 if (!st.confirmed) {
                     ll::mod::NativeMod::current()->getLogger().info(
-                        "服务器列表面板已挂载 (context={})",
+                        "サーバーリストパネルをマウントしました (context={})",
                         page.id.value()
                     );
                 }
@@ -311,7 +311,7 @@ bool installServerListPage() {
     if (!registerPanelNow()) {
         return false;
     }
-    logger.info("服务器列表面板已注册 (handle={})", s.overlay.value());
+    logger.info("サーバーリストパネルを登録しました (handle={})", s.overlay.value());
     return true;
 }
 
@@ -406,7 +406,7 @@ void pushListToPage() {
     static int lastRc = 999;
     if (rc != lastRc) {
         lastRc = rc;
-        ll::mod::NativeMod::current()->getLogger().info("注入列表脚本 rc={}", rc);
+        ll::mod::NativeMod::current()->getLogger().info("リストスクリプトを注入 rc={}", rc);
     }
 }
 
@@ -418,7 +418,7 @@ void pumpServerListPage() {
     }
     if (++attempts > 1800) {
         installed = true;
-        ll::mod::NativeMod::current()->getLogger().warn("等待 DearOreUI 超时，服务器列表页面未注册");
+        ll::mod::NativeMod::current()->getLogger().warn("DearOreUI の待機がタイムアウトしました。サーバーリストページは未登録です");
         return;
     }
     if (installServerListPage()) {

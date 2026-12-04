@@ -219,23 +219,23 @@ bool joinServer(std::string address, unsigned short port, std::string name, Join
         if (feedback) feedback(false, message);
         return false;
     };
-    if (!validServerEndpoint(address, port)) return reject("地址无效，请先编辑服务器");
+    if (!validServerEndpoint(address, port)) return reject("アドレスが無効です。先にサーバーを編集してください");
     // Do this before ever dereferencing game objects or calling the imported stub.
     if (!JoinSymbol.resolve(true)) {
         log().warn("[join] joinExternalServer is unavailable; update LL and bedrock_runtime_data together");
-        return reject("连接接口不可用，请完整升级 LeviLamina 26.60.8 后重启游戏");
+        return reject("接続 API が利用できません。LeviLamina 26.60.8 に完全アップデートしてゲームを再起動してください");
     }
 
     std::shared_ptr<Run> run;
     { std::lock_guard lock(gMutex); run = gRun; }
-    if (!run || !run->enabled.load()) return reject("连接服务尚未就绪");
-    if (run->queued.exchange(true)) return reject("正在发起连接，请稍候");
+    if (!run || !run->enabled.load()) return reject("接続サービスの準備ができていません");
+    if (run->queued.exchange(true)) return reject("接続を開始しています。しばらくお待ちください");
 
     auto lease = std::make_shared<CallbackLease>();
     std::lock_guard lock(gMutex);
     if (gRun != run || !run->enabled.load()) {
         run->queued.store(false);
-        return reject("连接服务已停用");
+        return reject("接続サービスは停止しています");
     }
     run->pending = [run, lease, address = std::move(address), port, name = std::move(name),
                     feedback = std::move(feedback)] {
@@ -246,13 +246,13 @@ bool joinServer(std::string address, unsigned short port, std::string name, Join
         };
         auto client = ll::service::bedrock::getClientInstance();
         if (!client) {
-            fail("客户端尚未就绪，请稍后重试");
+            fail("クライアントの準備ができていません。後でもう一度お試しください");
             return;
         }
         auto& modules = client->getWorldSystem().mModules.get();
         auto* joiner  = modules.mNetworkWorldJoiner.get();
         if (!joiner) {
-            fail("服务器连接器尚未就绪，请稍后重试");
+            fail("サーバー接続の準備ができていません。後でもう一度お試しください");
             return;
         }
         run->owner.store(&*client);
@@ -272,7 +272,7 @@ bool joinServer(std::string address, unsigned short port, std::string name, Join
                 run->owner.store(nullptr);
                 log().warn("[join] game reported connection error={}", static_cast<int>(result));
                 log().flush();
-                if (feedback) feedback(false, "加入服务器失败（错误码 " + std::to_string(static_cast<int>(result)) + "）");
+                if (feedback) feedback(false, "サーバーへの参加に失敗しました（エラーコード " + std::to_string(static_cast<int>(result)) + "）");
             }
         );
         run->queued.store(false);

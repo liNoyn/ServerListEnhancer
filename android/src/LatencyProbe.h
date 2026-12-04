@@ -28,11 +28,11 @@ namespace detail {
 using LatencyClock=std::chrono::steady_clock;
 // 一次测量：最多 3 次尝试，每次 1500ms 超时，成功样本取中位数。
 inline LatencyResult measureLatency(std::string const& host,int port,bool echo,std::atomic<bool>& stopping) {
-    LatencyResult result;result.error="UDP 未响应";
+    LatencyResult result;result.error="UDP 応答なし";
     addrinfo hints{};hints.ai_socktype=SOCK_DGRAM;hints.ai_family=AF_UNSPEC;hints.ai_protocol=IPPROTO_UDP;
     addrinfo* addresses{};
     const auto service=std::to_string(port);
-    if(getaddrinfo(host.c_str(),service.c_str(),&hints,&addresses)!=0||stopping.load()){result.error="DNS 查询失败或超时";return result;}
+    if(getaddrinfo(host.c_str(),service.c_str(),&hints,&addresses)!=0||stopping.load()){result.error="DNS 照会に失敗またはタイムアウト";return result;}
     int socket{-1};
     for(auto* address=addresses;address;address=address->ai_next) {
         socket=::socket(address->ai_family,SOCK_DGRAM,IPPROTO_UDP);

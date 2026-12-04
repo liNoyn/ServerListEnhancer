@@ -30,5 +30,5 @@ for ($index = 0; $index -lt 2; ++$index) {
     if (($marker.size -join ',') -ne '2,2' -or $rgb -ne $expected[$index] -or $marker.anchor_from -ne $anchors[$index] -or $marker.anchor_to -ne $anchors[$index]) { throw 'Corner marker disagrees with the runtime geometry contract' }
 }
 $manifest = Get-Content -LiteralPath (Join-Path $pack 'manifest.json') -Raw | ConvertFrom-Json
-if (($manifest.header.version -join '.') -ne '1.0.10' -or ($manifest.modules[0].version -join '.') -ne '1.0.10') { throw 'Resource pack version must be bumped for this layout' }
+if (($manifest.header.version -join '.') -ne '1.0.11' -or ($manifest.modules[0].version -join '.') -ne '1.0.11') { throw 'Resource pack version must be bumped for this layout' }
 Write-Host 'Android home resource/native geometry contract: PASS'

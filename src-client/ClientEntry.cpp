@@ -39,20 +39,20 @@ bool ClientEntry::load() {
     auto const loaderVersion = ll::getLoaderVersion();
     if (!isSupportedLoaderVersion(loaderVersion)) {
         logger.error(
-            "ServerListEnhancer (client) 需要 LeviLamina >={}，当前版本 {}，拒绝加载",
+            "ServerListEnhancer (client) には LeviLamina >={} が必要です（現在 {}）。読み込みを中止します",
             kMinimumLoaderVersion,
             loaderVersion.to_string()
         );
         return false;
     }
-    logger.info("ServerListEnhancer (client) 加载中...");
+    logger.info("ServerListEnhancer (client) 読み込み中...");
 
     // mods/ServerListEnhancer/config/config.json：缺失时写入默认值（调试日志默认关闭）
     auto configPath = getSelf().getConfigDir() / "config.json";
     configPath.make_preferred();
     loadClientConfig(configPath);
     if (debugLogging()) {
-        logger.info("调试日志已开启: {}", configPath.string());
+        logger.info("デバッグログ有効: {}", configPath.string());
     }
 
     // mods/ServerListEnhancer/servers.json：自维护的服务器列表
@@ -61,15 +61,15 @@ bool ClientEntry::load() {
     auto& store = ServerStore::getInstance();
     store.setPath(serverPath);
     if (store.load()) {
-        logger.info("服务器列表已加载: {} ({} 条)", serverPath.string(), store.list().size());
+        logger.info("サーバーリストを読み込みました: {} ({} 件)", serverPath.string(), store.list().size());
     } else {
-        logger.warn("服务器列表读取失败或结构不兼容，按空列表启动: {}", serverPath.string());
+        logger.warn("サーバーリストの読み込みに失敗したか形式が非互換のため、空のリストで起動します: {}", serverPath.string());
     }
 
     ImageProvider::getInstance().initialize(getSelf().getConfigDir().parent_path() / "cache" / "images");
     ServerStatus::getInstance().setCachePath(getSelf().getConfigDir().parent_path() / "cache" / "discovery.json");
-    logger.info("内置图片就绪，客户端无需 DearOreUI 前置");
-    logger.info("ServerListEnhancer (client) 已加载");
+    logger.info("内蔵画像の準備完了（DearOreUI は不要です）");
+    logger.info("ServerListEnhancer (client) 読み込み完了");
     return true;
 }
 
@@ -85,7 +85,7 @@ bool ClientEntry::enable() {
         mJoinListener = ll::event::EventBus::getInstance().emplaceListener<ll::event::client::ClientStartJoinLevelEvent>(
             [](ll::event::client::ClientStartJoinLevelEvent& event) {
                 ClientEntry::getInstance().getSelf().getLogger().info(
-                    "开始连接服务器: name={}, world={}",
+                    "サーバーへの接続を開始: name={}, world={}",
                     event.serverName(),
                     event.worldName()
                 );
@@ -96,7 +96,7 @@ bool ClientEntry::enable() {
         mExitListener = ll::event::EventBus::getInstance().emplaceListener<ll::event::client::ClientExitLevelEvent>(
             [](ll::event::client::ClientExitLevelEvent&) {
                 sle::client::resetAnimatedTextures();
-                ClientEntry::getInstance().getSelf().getLogger().info("已退出服务器，当前会话失效");
+                ClientEntry::getInstance().getSelf().getLogger().info("サーバーから退出しました。現在のセッションは無効です");
             }
         );
     }
@@ -107,7 +107,7 @@ bool ClientEntry::enable() {
     // P1 探针：验证 AfterUIRenderEvent 叠加可见性与鼠标坐标命中
     registerProbeOverlay();
 
-    getSelf().getLogger().info("ServerListEnhancer (client) 已启用");
+    getSelf().getLogger().info("ServerListEnhancer (client) 有効化しました");
     return true;
 }
 
@@ -133,7 +133,7 @@ bool ClientEntry::unload() {
         getSelf().getLogger().warn("[join] A game callback is still active; restart the client to unload safely");
         return false;
     }
-    getSelf().getLogger().info("ServerListEnhancer (client) 已卸载");
+    getSelf().getLogger().info("ServerListEnhancer (client) アンロードしました");
     return true;
 }
 

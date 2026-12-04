@@ -35,7 +35,7 @@ void registerCommand() {
     auto& registrar = ll::command::CommandRegistrar::getInstance(false);
     registrar.tryRegisterEnum<AdminAction>();
 
-    auto& command = registrar.getOrCreateCommand(kCommandName, "服务器列表增强插件管理命令", CommandPermissionLevel::GameDirectors);
+    auto& command = registrar.getOrCreateCommand(kCommandName, "ServerListEnhancer 管理コマンド", CommandPermissionLevel::GameDirectors);
 
     command.overload<ActionParam>().required("action").execute(
         [](CommandOrigin const&, CommandOutput& output, ActionParam const& param, Command const&) {
@@ -44,9 +44,9 @@ void registerCommand() {
                 if (ConfigManager::getInstance().reload()) {
                     startUdpEcho(ConfigManager::getInstance().get().udpProbePort);
                     refreshJoinInfoSnapshot();
-                    output.success("配置已重新加载，/v1/join 快照已发布");
+                    output.success("設定を再読み込みしました。/v1/join スナップショットを公開しました");
                 } else {
-                    output.error("配置重新加载失败，请检查 config.json");
+                    output.error("設定の再読み込みに失敗しました。config.json を確認してください");
                 }
                 break;
             }
@@ -65,35 +65,35 @@ ServerEntry::ServerEntry() : mSelf(*ll::mod::NativeMod::current()) {}
 
 bool ServerEntry::load() {
     auto& logger = getSelf().getLogger();
-    logger.info("ServerListEnhancer (server) 加载中...");
+    logger.info("ServerListEnhancer (server) 読み込み中...");
 
     auto configDir = getSelf().getConfigDir();
     std::error_code ec;
     std::filesystem::create_directories(configDir, ec);
     if (ec) {
-        logger.error("创建配置目录失败: {}", ec.message());
+        logger.error("設定ディレクトリの作成に失敗: {}", ec.message());
         return false;
     }
     auto configPath = configDir / "config.json";
     configPath.make_preferred();
 
     if (!ConfigManager::getInstance().load(configPath)) {
-        logger.error("读取配置失败: {}", configPath.string());
+        logger.error("設定の読み込みに失敗: {}", configPath.string());
         return false;
     }
     auto const& cfg = ConfigManager::getInstance().get();
     logger.setLevel(static_cast<ll::io::LogLevel>(cfg.logLevel));
-    logger.info("配置已加载: {}", configPath.string());
+    logger.info("設定を読み込みました: {}", configPath.string());
     refreshJoinInfoSnapshot();
     return true;
 }
 
 bool ServerEntry::enable() {
     if (!installJoinInfoExtension()) return false;
-    if(!startUdpEcho(ConfigManager::getInstance().get().udpProbePort))getSelf().getLogger().warn("UDP探测端口未启用，请检查配置/端口占用");
+    if(!startUdpEcho(ConfigManager::getInstance().get().udpProbePort))getSelf().getLogger().warn("UDP 探査ポートが無効です。設定またはポートの使用状況を確認してください");
     setJoinInfoEnabled(true);
     registerCommand();
-    getSelf().getLogger().info("ServerListEnhancer (server) 已启用");
+    getSelf().getLogger().info("ServerListEnhancer (server) 有効化しました");
     return true;
 }
 
@@ -104,7 +104,7 @@ bool ServerEntry::disable() {
 }
 
 bool ServerEntry::unload() {
-    getSelf().getLogger().warn("HTTP 回调由游戏持有；不支持热卸载，请重启服务器更新模组。");
+    getSelf().getLogger().warn("HTTP コールバックはゲームが保持しています。ホットアンロード非対応のため、MOD 更新時はサーバーを再起動してください。");
     return false;
 }
 

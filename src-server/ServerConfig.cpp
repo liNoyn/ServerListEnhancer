@@ -91,7 +91,7 @@ bool ConfigManager::load(std::filesystem::path const& path) {
         defaults.visual.serverId     = "my-server";
         defaults.visual.logoId       = "default";
         defaults.visual.introImageId = "default";
-        defaults.visual.introText    = "欢迎来到本服务器";
+        defaults.visual.introText    = "サーバーへようこそ";
         std::ofstream out(mPath);
         if (out) {
             out << toJson(defaults).dump(2) << std::endl;

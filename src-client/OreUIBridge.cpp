@@ -36,29 +36,29 @@ bool OreUIBridge::attach() {
         module = ::LoadLibraryW(kModuleName);
     }
     if (module == nullptr) {
-        mLastError = "DearOreUI.dll 未加载";
-        logger.warn("未检测到 DearOreUI 前置（{}），跳过 OreUI 桥接", mLastError);
+        mLastError = "DearOreUI.dll が読み込まれていません";
+        logger.warn("DearOreUI が見つかりません（{}）。OreUI ブリッジをスキップします", mLastError);
         return false;
     }
     mModule = module;
 
     auto query = reinterpret_cast<QueryApiFn>(::GetProcAddress(module, kExportName));
     if (query == nullptr) {
-        mLastError = "DearOreUI.dll 缺少导出 DearOreUI_QueryApi";
+        mLastError = "DearOreUI.dll に DearOreUI_QueryApi エクスポートがありません";
         logger.warn("{}", mLastError);
         return false;
     }
 
     DearOreUIBridgeResult result = query(0);
     if (result.status != DearOreUIBridge_Ok || result.api == nullptr) {
-        mLastError = "DearOreUI 未就绪, status=" + std::to_string(result.status)
+        mLastError = "DearOreUI の準備ができていません, status=" + std::to_string(result.status)
                    + ", protocol=" + std::to_string(result.protocolVersion);
         logger.warn("{}", mLastError);
         return false;
     }
 
     mApi = result.api;
-    logger.info("已连接 DearOreUI API (protocol={})", result.protocolVersion);
+    logger.info("DearOreUI API に接続しました (protocol={})", result.protocolVersion);
     return true;
 }
 

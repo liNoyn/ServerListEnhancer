@@ -24,25 +24,25 @@ inline bool validIpv6(std::string_view host){
 inline ParsedAddress parseServerAddress(std::string_view raw){
  ParsedAddress r;while(!raw.empty()&&std::isspace(static_cast<unsigned char>(raw.front())))raw.remove_prefix(1);while(!raw.empty()&&std::isspace(static_cast<unsigned char>(raw.back())))raw.remove_suffix(1);
  auto fail=[&](char const* e){r.error=e;return r;};
- if(raw.empty())return fail("请输入服务器地址");
- if(raw.size()>255||raw.find_first_of("/\\?#@")!=raw.npos||std::any_of(raw.begin(),raw.end(),[](unsigned char c){return c<=32||c>=127;}))return fail("地址不能包含协议、路径、空格或非ASCII字符");
+ if(raw.empty())return fail("サーバーアドレスを入力してください");
+ if(raw.size()>255||raw.find_first_of("/\\?#@")!=raw.npos||std::any_of(raw.begin(),raw.end(),[](unsigned char c){return c<=32||c>=127;}))return fail("アドレスにプロトコル・パス・空白・非ASCII文字は使えません");
  std::string_view host=raw,port;bool bracket=raw.front()=='[';
- if(bracket){auto close=raw.find(']');if(close==raw.npos)return fail("IPv6 缺少右括号");host=raw.substr(1,close-1);if(close+1<raw.size()){if(raw[close+1]!=':')return fail("IPv6 端口格式错误");port=raw.substr(close+2);if(port.empty())return fail("请输入端口");}}
- else{auto colon=raw.find(':');if(colon!=raw.npos){if(raw.find(':',colon+1)!=raw.npos)return fail("IPv6 请使用 [地址]:端口");host=raw.substr(0,colon);port=raw.substr(colon+1);if(port.empty())return fail("请输入端口");}}
- if(host.empty())return fail("主机名不能为空");
- if(!port.empty()){int n{};auto [end,ec]=std::from_chars(port.data(),port.data()+port.size(),n);if(ec!=std::errc{}||end!=port.data()+port.size())return fail("端口只能包含数字");if(n<1||n>65535)return fail("端口范围为 1–65535");r.port=n;}
- if(bracket){if(!validIpv6(host))return fail("IPv6 地址格式错误");}
+ if(bracket){auto close=raw.find(']');if(close==raw.npos)return fail("IPv6 の閉じ括弧がありません");host=raw.substr(1,close-1);if(close+1<raw.size()){if(raw[close+1]!=':')return fail("IPv6 のポート形式が正しくありません");port=raw.substr(close+2);if(port.empty())return fail("ポートを入力してください");}}
+ else{auto colon=raw.find(':');if(colon!=raw.npos){if(raw.find(':',colon+1)!=raw.npos)return fail("IPv6 は [アドレス]:ポート 形式で入力してください");host=raw.substr(0,colon);port=raw.substr(colon+1);if(port.empty())return fail("ポートを入力してください");}}
+ if(host.empty())return fail("ホスト名を入力してください");
+ if(!port.empty()){int n{};auto [end,ec]=std::from_chars(port.data(),port.data()+port.size(),n);if(ec!=std::errc{}||end!=port.data()+port.size())return fail("ポートは数字のみ使用できます");if(n<1||n>65535)return fail("ポートの範囲は 1–65535 です");r.port=n;}
+ if(bracket){if(!validIpv6(host))return fail("IPv6 アドレスの形式が正しくありません");}
  else{
-  if(host.find_first_not_of("0123456789.")==host.npos){if(!validIpv4(host))return fail("IPv4 地址格式错误");}
+  if(host.find_first_not_of("0123456789.")==host.npos){if(!validIpv4(host))return fail("IPv4 アドレスの形式が正しくありません");}
   else{
    std::string lower(host);std::transform(lower.begin(),lower.end(),lower.begin(),[](unsigned char c){return static_cast<char>(std::tolower(c));});
    if(lower!="localhost"){
-    if(host.size()>253||host.find('.')==host.npos)return fail("域名需为完整形式，如 play.example.com；本机可用 localhost");
+    if(host.size()>253||host.find('.')==host.npos)return fail("ドメインは play.example.com のような完全な形式で入力してください（ローカルは localhost）");
     auto tld=host.substr(host.rfind('.')+1);
     bool letters=tld.size()>=2&&std::all_of(tld.begin(),tld.end(),[](unsigned char c){return (c>='a'&&c<='z')||(c>='A'&&c<='Z');});
-    if(!letters&&!std::string_view(lower).substr(lower.rfind('.')+1).starts_with("xn--"))return fail("域名最后一级需为字母或规范 Punycode");
+    if(!letters&&!std::string_view(lower).substr(lower.rfind('.')+1).starts_with("xn--"))return fail("ドメインの最後のラベルは英字または正規の Punycode にしてください");
    }
-   std::size_t pos{};while(pos<host.size()){auto end=host.find('.',pos);if(end==host.npos)end=host.size();auto label=host.substr(pos,end-pos);if(label.empty()||label.size()>63||label.front()=='-'||label.back()=='-'||label.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-")!=label.npos)return fail("主机名格式错误");pos=end+1;}if(host.back()=='.')return fail("主机名格式错误");}
+   std::size_t pos{};while(pos<host.size()){auto end=host.find('.',pos);if(end==host.npos)end=host.size();auto label=host.substr(pos,end-pos);if(label.empty()||label.size()>63||label.front()=='-'||label.back()=='-'||label.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-")!=label.npos)return fail("ホスト名の形式が正しくありません");pos=end+1;}if(host.back()=='.')return fail("ホスト名の形式が正しくありません");}
  }
  r.host=std::string(host);return r;
 }
