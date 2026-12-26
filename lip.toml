@@ -1,12 +1,12 @@
 format = 4
-id = "github.com/owoser/ServerListEnhancer"
-version = "26.60.10001"
+id = "github.com/liNoyn/ServerListEnhancer"
+version = "26.60.10002"
 
 [info]
 name = "ServerListEnhancer"
 description = "服务器列表增强：中文输入、动态图文简介与真实延迟，支持 Windows 客户端及配套服务端。"
 tags = ["visual", "utility"]
-logo = "https://raw.githubusercontent.com/owoser/ServerListEnhancer/main/resources/logo/default.png"
+logo = "https://raw.githubusercontent.com/liNoyn/ServerListEnhancer/main/resources/logo/default.png"
 
 [[variants.""]]
 side = "server"

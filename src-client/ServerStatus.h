@@ -40,6 +40,9 @@ struct ServerStatusResult {
     int          maxPlayers{-1};
     std::string  error;
     std::int64_t at{0};
+    // "https" or "http": how /v1/join was reached in this process. Never persisted,
+    // and empty after a failed query, so a stale transport is not reused.
+    std::string  scheme;
 
     ServerStatusState              state{ServerStatusState::Idle};
     bool                           visualFieldPresent{false};

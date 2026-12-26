@@ -2,6 +2,8 @@
 
 #include "AddressParser.h"
 #include "ClientEntry.h"
+#include "ProbeRoute.h"
+#include "ServerStatus.h"
 
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/client/ClientCancelJoinLevelEvent.h"
@@ -9,6 +11,7 @@
 #include "ll/api/event/client/ClientJoinLevelEvent.h"
 #include "ll/api/io/Logger.h"
 #include "ll/api/memory/Hook.h"
+#include "ll/api/memory/Signature.h"
 #include "ll/api/memory/Symbol.h"
 #include "ll/api/service/TargetedBedrock.h"
 
@@ -19,6 +22,7 @@
 #include "mc/client/world/ServerWorldJoiner.h"
 #include "mc/client/world/WorldSystem.h"
 #include "mc/client/world/WorldSystemModules.h"
+#include "mc/network/TransportEndpointCache.h"
 
 #include <algorithm>
 #include <atomic>
@@ -26,6 +30,7 @@
 #include <mutex>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace sle::client {
 namespace {
@@ -142,6 +147,38 @@ LL_TYPE_INSTANCE_HOOK(
 }
 std::unique_ptr<ll::memory::HookRegistrar<JoinUpdateHook>> gUpdateHook;
 
+// std::vector<std::string> TransportEndpointCache::getProbeUrls(host, port) const.
+// LL ships no symbol for it, so it is found by its prologue (verified unique in
+// 1.26.60.05). If it is not found, joining simply keeps the vanilla behaviour.
+uintptr_t resolveProbeUrls() {
+    using namespace ll::literals::memory_literals;
+    constexpr auto signature =
+        "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC 48 01 00 00 48 8D AC 24 80 00 00 00 "
+        "48 C7 85 C0 00 00 00 FE FF FF FF 44 89 CF 4C 89 C6 48 89 95 B8 00 00 00 49 89 CE "
+        "48 8D 9D 80 00 00 00 48 89 D9 4C 89 C2 45 89 C8 E8 ? ? ? ? 4C 89 F1 E8"_sig;
+    return reinterpret_cast<uintptr_t>(signature.resolve(true));
+}
+uintptr_t gProbeUrlsTarget{};
+
+LL_TYPE_INSTANCE_HOOK(
+    ProbeUrlsHook, ll::memory::HookPriority::Normal, TransportEndpointCache,
+    gProbeUrlsTarget, std::vector<std::string>, std::string const& host, int port
+) {
+    auto urls   = origin(host, port);
+    auto status = ServerStatus::getInstance().get(endpointKey(host, port));
+    bool const narrowed = status && status->ok && keepVerifiedProbeUrl(urls, host, port, status->scheme);
+    std::shared_ptr<Run> run;
+    { std::lock_guard lock(gMutex); run = gRun; }
+    if (run && run->stage.load() == Stage::Joining) {
+        log().info(
+            "[join] transport probe {}:{} candidates={} first={} verified={}",
+            host, port, urls.size(), urls.empty() ? std::string{} : urls.front(), narrowed
+        );
+    }
+    return urls;
+}
+std::unique_ptr<ll::memory::HookRegistrar<ProbeUrlsHook>> gProbeHook;
+
 } // namespace
 
 void startJoinService() {
@@ -193,6 +230,9 @@ void startJoinService() {
         (void)event;
     });
     gUpdateHook = std::make_unique<ll::memory::HookRegistrar<JoinUpdateHook>>();
+    if (!gProbeUrlsTarget) gProbeUrlsTarget = resolveProbeUrls();
+    if (gProbeUrlsTarget) gProbeHook = std::make_unique<ll::memory::HookRegistrar<ProbeUrlsHook>>();
+    else log().warn("[join] 接続先の判定処理が見つからないため、接続の高速化を無効にします");
 }
 
 void stopJoinService() {
@@ -204,6 +244,7 @@ void stopJoinService() {
         }
         gRun.reset();
     }
+    gProbeHook.reset();
     gUpdateHook.reset();
     auto& bus = ll::event::EventBus::getInstance();
     for (auto* listener : {&gJoined, &gExited, &gCanceled}) {

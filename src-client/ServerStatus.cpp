@@ -365,8 +365,10 @@ ServerStatusResult query(
 ) {
     auto const deadline = Clock::now() + std::chrono::milliseconds(kTimeoutMs);
     auto response = httpGet(address, port, true, options, deadline, cancellation);
+    char const* scheme = "https";
     if (!response.error.empty() && response.allowFallback && options.allowPlainHttpFallback) {
         response = httpGet(address, port, false, options, deadline, cancellation);
+        scheme = "http";
     }
     if (!response.error.empty()) {
         ServerStatusResult result; result.at = nowSeconds(); result.error = std::move(response.error); return result;
@@ -375,7 +377,9 @@ ServerStatusResult query(
         ServerStatusResult result; result.at = nowSeconds(); result.error = "request cancelled or deadline exceeded";
         return result;
     }
-    return parseStatus(response.body);
+    auto result = parseStatus(response.body);
+    if (result.ok) result.scheme = scheme;
+    return result;
 }
 
 } // namespace
@@ -550,6 +554,7 @@ void ServerStatus::worker() {
                 auto previous = entry.result;
                 previous.ok = false;
                 previous.error = std::move(result.error);
+                previous.scheme.clear();
                 previous.at = result.at;
                 previous.visualFieldPresent = result.visualFieldPresent;
                 result = std::move(previous);

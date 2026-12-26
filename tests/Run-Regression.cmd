@@ -18,6 +18,10 @@ clang-cl /nologo /std:c++20 /EHsc /utf-8 /DNOMINMAX /Isrc tests/native_text_inpu
 if errorlevel 1 exit /b 1
 build\native_text_input_test.exe
 if errorlevel 1 exit /b 1
+clang-cl /nologo /std:c++20 /EHsc /utf-8 /Isrc tests/probe_route_test.cpp /Febuild/probe_route_test.exe /Fobuild/probe_route_test.obj
+if errorlevel 1 exit /b 1
+build\probe_route_test.exe
+if errorlevel 1 exit /b 1
 clang-cl /nologo /std:c++20 /EHsc /utf-8 /Isrc tests/vanilla_ui_test.cpp /Febuild/vanilla_ui_test.exe /Fobuild/vanilla_ui_test.obj
 if errorlevel 1 exit /b 1
 build\vanilla_ui_test.exe

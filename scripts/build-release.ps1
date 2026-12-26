@@ -33,7 +33,7 @@ foreach ($side in @('client', 'server')) {
     }
     # The client is an LL mcmod archive; the server stays type=zip with a nested folder.
     $extension = if ($side -eq 'client') { 'mcmod' } else { 'zip' }
-    $expectedUrl = "https://github.com/owoser/ServerListEnhancer/releases/download/v$($release.version)/ServerListEnhancer-$side-v$($release.version).$extension"
+    $expectedUrl = "https://github.com/liNoyn/ServerListEnhancer/releases/download/v$($release.version)/ServerListEnhancer-$side-v$($release.version).$extension"
     if ($entry[0].assets[0].urls[0] -ne $expectedUrl) { throw "Unexpected $side asset URL" }
 }
 Write-Host "Release metadata validated: $($release.version), LL $($release.leviLaminaVersion)"
